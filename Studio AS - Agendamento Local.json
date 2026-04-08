@@ -1,0 +1,168 @@
+{
+  "name": "Studio AS - Agendamento Local",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "studio-as",
+        "options": {}
+      },
+      "name": "Webhook Studio AS",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -80
+      ],
+      "id": "50fc608e-22b5-488c-a01e-8982d15ff924",
+      "webhookId": "2c5eb68c-51d7-4034-a439-cfdfbbd92697"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "telefone",
+              "value": "={{$json[\"From\"]}}"
+            },
+            {
+              "name": "mensagem",
+              "value": "={{$json[\"Body\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Dados Cliente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -80
+      ],
+      "id": "7b95ff2a-8cc9-4914-997f-e34bfe6ab7ed"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json[\"choices\"][0][\"message\"][\"content\"]}}"
+      },
+      "name": "Switch Agendar",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        -80
+      ],
+      "id": "eba3fbb8-5121-4cad-be4c-921615d35984"
+    },
+    {
+      "parameters": {
+        "calendar": "primary",
+        "start": "={{$now}}",
+        "end": "={{$now.plus({hours:1})}}",
+        "additionalFields": {}
+      },
+      "name": "Criar Agendamento",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        -80
+      ],
+      "id": "d4b0285d-b28d-4dbc-b176-456fa65c8dbe",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "a3Cfoxo1TqzpwLib",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "prompt": "Você é atendente do Studio Amanda Simplício\n\nServiços:\n- Escova\n- Selagem\n- Mechas\n- Cílios\n- Sobrancelha\n- Micropigmentação\n\nFluxo:\n1. Perguntar nome\n2. Perguntar serviço\n3. Perguntar data\n4. Perguntar horário\n\nResponder curto e profissional",
+        "options": {},
+        "requestOptions": {}
+      },
+      "name": "IA Atendimento1",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        -80
+      ],
+      "id": "3fd80e51-a875-4514-ac3d-15f44a84d57e",
+      "credentials": {
+        "openAiApi": {
+          "id": "ai3efPk2CZSGeAQP",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Studio AS": {
+      "main": [
+        [
+          {
+            "node": "Dados Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Cliente": {
+      "main": [
+        [
+          {
+            "node": "IA Atendimento1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Agendar": {
+      "main": [
+        [
+          {
+            "node": "Criar Agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Agendamento": {
+      "main": [
+        []
+      ]
+    },
+    "IA Atendimento1": {
+      "main": [
+        [
+          {
+            "node": "Switch Agendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "43701dd1-794e-41d1-a635-36a602cddb92",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8f6afc77a143467f4183338d69f3a5a495a91e4d84be33c0be07ba0a115b58a2"
+  },
+  "id": "BASz2S9Av6C2VrGm",
+  "tags": []
+}
